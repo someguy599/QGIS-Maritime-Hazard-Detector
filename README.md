@@ -1,55 +1,38 @@
-# Maritime Hazard Detection & Risk Assessment System for QGIS
+# Maritime Hazard Detection & Geospatial Risk Assessment System for QGIS
 
 An end-to-end computer vision and geospatial risk analysis system that ingests high-resolution raster maritime charts (`.tif`), detects navigational hazards using a fine-tuned **YOLO11 Small** model, and outputs georeferenced vector layers with compounded risk overlays directly inside **QGIS**.
 
 ---
 
-## 🌟 Key Capabilities
+## Executive Summary & Problem Statement
 
-* **High-Accuracy Object Detection:** Detects six specialized maritime hazard categories with a peak **$91.5\%$ mAP50** score:
-  * `rock_covers_uncovers`, `wreck`, `obstruction`, `mast`, `underwater_rock`, and `wreck_awash`.
-* **Universal ONNX Model Deployment:** Operates via a self-contained `.onnx` model format, running at high speed without requiring PyTorch or GPU hardware inside QGIS.
-* **QGIS Desktop Plugin Integration:**
-  * Multi-raster selection support (with a "Select All" checkbox toggle).
-  * Automatic Layer Tree placement: Inserts each generated hazard vector layer **directly above its corresponding raster map node** so overlapping charts layer naturally.
-  * Native QGIS vector styling with both **Point Marker** and **Polygon Bounding Box** modes.
-* **Quantitative Risk Scoring Engine:**
-  * Computes risk threat scores based on **Base Hazard Severity** and **Spatial Cluster Density** (within a 300-pixel radius).
-  * Renders dynamic, see-through safety orange circles with `Multiply` layer blending to visually compound density hotspots into darker hues while keeping depth soundings $100\%$ legible.
+Navigating shallow coastal waters requires fast, accurate identification of subtle, visually dense chart symbols (such as intertidal rocks, submerged wrecks, and obstructions). Manual inspection of high-resolution nautical charts is time-consuming and prone to human oversight.
+
+This project delivers an automated machine learning and geospatial solution:
+1. **Automated Detection:** A YOLO11 Small model fine-tuned on maritime cartographic symbols to detect and classify 6 hazard types.
+2. **Spatial Risk Engine:** A quantitative algorithm that evaluates hazard severity and spatial cluster density (within a 300-pixel radius).
+3. **QGIS Desktop Integration:** A native QGIS plugin that ingests multi-raster charts, creates dedicated map group folders, and renders see-through safety orange risk overlays using GPU `Multiply` layer blending.
 
 ---
 
-## 📁 Repository Structure
+## Machine Learning Model & Performance
 
-```text
-QGIS_Final/
-├── hazard_detector_plugin/    # Complete self-contained QGIS plugin
-│   ├── metadata.txt           # QGIS plugin manifest & version configuration
-│   ├── __init__.py            # QGIS plugin entry point
-│   ├── plugin.py              # PyQt GUI, layer tree positioning, & PyQGIS database logic
-│   ├── detector.py            # OpenCV DNN inference engine & risk scoring math
-│   ├── best.onnx              # Exported ONNX model weights (9.4M parameters)
-│   └── icon.png               # QGIS toolbar icon
-├── src/                       # Standalone machine learning & inference scripts
-│   ├── train.py               # YOLO11s model training script
-│   ├── export_onnx.py         # PyTorch (.pt) to ONNX (.onnx) exporter
-│   ├── inference.py           # Sliced sliding-window full-map inference script
-│   ├── draw_circles_heatmap.py# Risk calculation & offline visualization renderer
-│   ├── inspect_tiff.py        # TIFF metadata and dimension inspector
-│   ├── draw_errors.py         # Model evaluation & error visualization tool
-│   └── draw_ground_truth.py   # Ground-truth annotation renderer
-├── models/                    # Model weight artifacts
-│   ├── best.onnx              # Universal ONNX weights for deployment
-│   └── yolo11s.pt             # Pretrained PyTorch base weights
-├── requirements.txt           # Python dependencies
-└── .gitignore                 # Protection rules ignoring raw maps, datasets, & caches
-```
+The detection core utilizes **YOLO11 Small** (9.4 million parameters) exported to the universal **ONNX (`best.onnx`)** format. Running via ONNX Runtime / OpenCV DNN inside QGIS allows high-speed execution without requiring PyTorch or GPU hardware on user machines.
+
+### Validation Benchmark Metrics (100 Epochs)
+
+| Metric | Score | Description |
+| :--- | :---: | :--- |
+| **mAP50** | **91.5%** | Peak Mean Average Precision at $50\%$ IoU threshold |
+| **Precision** | **90.9%** | Accuracy of hazard predictions (low false positive rate) |
+| **Recall** | **87.1%** | Percentage of total actual chart hazards successfully detected |
+| **mAP50-95** | **45.7%** | Precision averaged across IoU thresholds from $50\%$ to $95\%$ |
 
 ---
 
-## 📊 Hazard Classification & Risk Scoring
+## Quantitative Risk Scoring Engine
 
-Threat scores are calculated using the following formula:
+Threat scores are calculated for every detected hazard using the formula:
 
 $$\text{Total Risk Score} = \text{Base Severity} + \text{min}(50, \text{Neighbors} \times 10)$$
 
@@ -66,44 +49,60 @@ Where **Neighbors** are any other hazard centroids located within a **300-pixel 
 
 ---
 
-## 🛠️ QGIS Plugin Installation
+## QGIS Plugin Architecture & Features
 
-### 1. Copy Plugin Directory
-Copy the **`hazard_detector_plugin`** directory into your active QGIS Python plugins directory:
-
-* **macOS:** `~/Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins/`
-* **Windows:** `%APPDATA%\QGIS\QGIS3\profiles\default\python\plugins\`
-
-### 2. Install Required Python Packages inside QGIS
-The plugin requires `numpy` and `opencv-python` inside QGIS's Python environment:
-
-* **Windows:** Open **OSGeo4W Shell** (from Start Menu) and run:
-  ```cmd
-  python -m pip install --user numpy opencv-python
-  ```
-* **macOS:** Open Terminal and run:
-  ```bash
-  pip3 install numpy opencv-python
-  ```
-
-### 3. Activate Plugin in QGIS
-1. Launch QGIS.
-2. Navigate to **Plugins ➔ Manage and Install Plugins... ➔ Installed**.
-3. Check the box next to **Maritime Hazard Detector**.
-4. The plugin button will appear on your toolbar and in the **Raster** menu.
+* **Multi-Raster Layer Selection:** Batch selection of active maps with a master "Select All Active Raster Maps" checkbox toggle.
+* **Automatic Map Group Folders (`📁 Map <Name>`):** Automatically groups each raster chart and its hazard overlay together in the QGIS Layer Tree. Reordering or toggling map groups moves the raster and vector layers together seamlessly.
+* **Dual Symbology Modes:** Supports **Point (Marker)** mode (category dot + risk halo) and **Polygon (Bounding Box)** mode (hollow outline + centroid risk halo).
+* **Compounded Risk Heatmaps:** Uses data-defined opacity ($\text{Opacity} = \text{base\_sev} \times 1.2$) and `Multiply` layer blending. Overlapping risk circles compound into darker orange hues in dense reef clusters while keeping chart depth soundings $100\%$ legible.
 
 ---
 
-## 🚀 Usage Guide
+## Repository Structure
 
-1. Load your GeoTIFF charts (`.tif`) into QGIS.
-2. Click the **Maritime Hazard Detector** toolbar icon.
-3. Select one or more active raster charts (or toggle **Select All Active Raster Maps**).
-4. Choose the output geometry: **Point (Marker)** or **Polygon (Bounding Box)**.
-5. Set the confidence threshold (default: `0.25`) and ensure **Draw Risk Overlay** is checked.
-6. Click **Run Detection**. The plugin will generate dedicated vector layers for each map, position them directly above their matching raster charts in the Layer Tree, and style the compounded orange risk circles.
+```text
+QGIS_Final/
+├── hazard_detector_plugin/    # Self-contained QGIS plugin package
+│   ├── metadata.txt           # QGIS manifest & version configuration
+│   ├── __init__.py            # Plugin entry point
+│   ├── plugin.py              # PyQt GUI, layer tree positioning, & PyQGIS database logic
+│   ├── detector.py            # OpenCV DNN inference engine & risk scoring math
+│   ├── best.onnx              # Exported ONNX model weights (9.4M parameters)
+│   └── icon.png               # QGIS toolbar icon
+├── src/                       # Standalone machine learning & evaluation scripts
+│   ├── train.py               # YOLO11s training execution script
+│   ├── export_onnx.py         # PyTorch (.pt) to ONNX (.onnx) converter
+│   ├── inference.py           # Sliced sliding-window full-map inference script
+│   ├── draw_circles_heatmap.py# Risk calculation & offline visualization renderer
+│   ├── inspect_tiff.py        # TIFF metadata & dimension inspector
+│   ├── draw_errors.py         # Model evaluation & error visualization tool
+│   └── draw_ground_truth.py   # Ground-truth annotation renderer
+├── models/                    # Trained model weights
+│   ├── best.onnx              # Universal ONNX weights for deployment
+│   └── yolo11s.pt             # Pretrained PyTorch base weights
+├── requirements.txt           # Python dependencies
+└── .gitignore                 # Protection rules ignoring raw maps, datasets, & caches
+```
 
 ---
 
-## 📄 License & Confidentiality Notice
+## How to Use the Plugin
+
+1. **Load Charts into QGIS:** Drag and drop your GeoTIFF charts (`.tif`) into QGIS.
+2. **Open the Tool:** Click the **Maritime Hazard Detector** icon on the QGIS toolbar (or navigate to **Raster ➔ Maritime Hazard Detector**).
+3. **Select Map Layers:** 
+   * Check the boxes next to the raster maps you want to analyze.
+   * Or check **"Select All Active Raster Maps"** to process all loaded maps at once.
+4. **Configure Parameters:**
+   * **Output Geometry:** Select **Point (Marker)** or **Polygon (Bounding Box)**.
+   * **Confidence Threshold:** Adjust the detection confidence spinner (default: `0.25`).
+   * **Risk Overlay:** Ensure **Draw Risk Overlay (Compounded Circles)** is checked.
+5. **Run Detection & Inspect:**
+   * Click **Run Detection**. The plugin creates dedicated Map Group Folders (`📁 Map <Name>`) for each chart, locking the hazard vector overlay directly above its matching raster map.
+   * Use the QGIS **Identify (ℹ️)** tool to click any box or point and view its saved `base_sev` and `risk_score` values in the attribute panel.
+6. **Export Vector Files:** Right-click a hazard layer to export it as a permanent GeoPackage (`.gpkg`) or Shapefile (`.shp`), and save the visual style as a QGIS Style File (`.qml`).
+
+---
+
+## License & Confidentiality Notice
 This repository contains standalone code, inference scripts, model weights, and plugin implementations. Raw proprietary maritime chart `.tif` files and annotation datasets are excluded per confidentiality requirements.
