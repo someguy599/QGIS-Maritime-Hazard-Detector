@@ -26,7 +26,6 @@ The detection core utilizes **YOLO11 Small** (9.4 million parameters) exported t
 | **mAP50** | **91.5%** | Peak Mean Average Precision at $50\%$ IoU threshold |
 | **Precision** | **90.9%** | Accuracy of hazard predictions (low false positive rate) |
 | **Recall** | **87.1%** | Percentage of total actual chart hazards successfully detected |
-| **mAP50-95** | **45.7%** | Precision averaged across IoU thresholds from $50\%$ to $95\%$ |
 
 ---
 
@@ -99,7 +98,7 @@ QGIS_Final/
    * **Risk Overlay:** Ensure **Draw Risk Overlay (Compounded Circles)** is checked.
 5. **Run Detection & Inspect:**
    * Click **Run Detection**. The plugin creates dedicated Map Group Folders (`📁 Map <Name>`) for each chart, locking the hazard vector overlay directly above its matching raster map.
-   * Use the QGIS **Identify (ℹ️)** tool to click any box or point and view its saved `base_sev` and `risk_score` values in the attribute panel.
+   * Use the QGIS **Identify** tool to click any box or point and view its saved `base_sev` and `risk_score` values in the attribute panel.
 6. **Export Vector Files:** Right-click a hazard layer to export it as a permanent GeoPackage (`.gpkg`) or Shapefile (`.shp`), and save the visual style as a QGIS Style File (`.qml`).
 
 ---
