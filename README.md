@@ -51,9 +51,9 @@ Where **Neighbors** are any other hazard centroids located within a **300-pixel 
 ## QGIS Plugin Architecture & Features
 
 * **Multi-Raster Layer Selection:** Batch selection of active maps with a master "Select All Active Raster Maps" checkbox toggle.
-* **Automatic Map Group Folders (`📁 Map <Name>`):** Automatically groups each raster chart and its hazard overlay together in the QGIS Layer Tree. Reordering or toggling map groups moves the raster and vector layers together seamlessly.
+* **Automatic Map Group Folders (` Map <Name>`):** Automatically groups each raster chart and its hazard overlay together in the QGIS Layer Tree. Reordering or toggling map groups moves the raster and vector layers together seamlessly.
 * **Dual Symbology Modes:** Supports **Point (Marker)** mode (category dot + risk halo) and **Polygon (Bounding Box)** mode (hollow outline + centroid risk halo).
-* **Compounded Risk Heatmaps:** Uses data-defined opacity ($\text{Opacity} = \text{base\_sev} \times 1.2$) and `Multiply` layer blending. Overlapping risk circles compound into darker orange hues in dense reef clusters while keeping chart depth soundings $100\%$ legible.
+* **Compounded Risk Heatmaps:** Uses data-defined opacity ($\text{Opacity \%} = \text{Base Severity} \times 1.2$) and `Multiply` layer blending. Overlapping risk circles compound into darker orange hues in dense reef clusters while keeping chart depth soundings $100\%$ legible.
 
 ---
 
