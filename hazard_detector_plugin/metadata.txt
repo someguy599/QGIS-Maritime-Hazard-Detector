@@ -1,0 +1,12 @@
+[general]
+name=Maritime Hazard Detector
+qgisMinimumVersion=3.0
+description=Detects maritime hazards (rocks, wrecks, obstructions, masts) on raster maps using a trained YOLO11 Small model.
+version=1.0
+author=Aryav Semwal
+email=aryav@example.com
+about=This plugin runs tiled deep learning inference on maritime charts to automatically detect and overlay georeferenced hazard markers.
+tracker=https://github.com/example/tracker
+repository=https://github.com/example/repo
+category=Raster
+tags=yolo,onnx,machine learning,marine,hazards
