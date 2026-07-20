@@ -11,7 +11,7 @@ Navigating shallow coastal waters requires fast, accurate identification of subt
 This project delivers an automated machine learning and geospatial solution:
 1. **Automated Detection:** A YOLO11 Small model fine-tuned on maritime cartographic symbols to detect and classify 6 hazard types.
 2. **Spatial Risk Engine:** A quantitative algorithm that evaluates hazard severity and spatial cluster density (within a 300-pixel radius).
-3. **QGIS Desktop Integration:** A native QGIS plugin that ingests multi-raster charts, creates dedicated map group folders, and renders see-through safety orange risk overlays using GPU `Multiply` layer blending.
+3. **QGIS Desktop Integration:** A native QGIS plugin that ingests multi-raster charts, creates dedicated map group folders, and renders see-through safety orange risk overlays using `Multiply` layer blending.
 
 ---
 
@@ -53,7 +53,7 @@ Where **Neighbors** are any other hazard centroids located within a **300-pixel 
 * **Multi-Raster Layer Selection:** Batch selection of active maps with a master "Select All Active Raster Maps" checkbox toggle.
 * **Automatic Map Group Folders (` Map <Name>`):** Automatically groups each raster chart and its hazard overlay together in the QGIS Layer Tree. Reordering or toggling map groups moves the raster and vector layers together seamlessly.
 * **Dual Symbology Modes:** Supports **Point (Marker)** mode (category dot + risk halo) and **Polygon (Bounding Box)** mode (hollow outline + centroid risk halo).
-* **Compounded Risk Heatmaps:** Uses data-defined opacity ($\text{Opacity \%} = \text{Base Severity} \times 1.2$) and `Multiply` layer blending. Overlapping risk circles compound into darker orange hues in dense reef clusters while keeping chart depth soundings $100\%$ legible.
+* **Compounded Risk Heatmaps:** Uses data-defined opacity ($\text{Opacity \%} = \text{Base Severity} \times 1.2$) and `Multiply` layer blending. Overlapping risk circles compound into darker orange hues in dense clusters.
 
 ---
 
@@ -97,7 +97,7 @@ QGIS_Final/
    * **Confidence Threshold:** Adjust the detection confidence spinner (default: `0.25`).
    * **Risk Overlay:** Ensure **Draw Risk Overlay (Compounded Circles)** is checked.
 5. **Run Detection & Inspect:**
-   * Click **Run Detection**. The plugin creates dedicated Map Group Folders (`📁 Map <Name>`) for each chart, locking the hazard vector overlay directly above its matching raster map.
+   * Click **Run Detection**. The plugin creates dedicated Map Group Folders for each chart, locking the hazard vector overlay directly above its matching raster map.
    * Use the QGIS **Identify** tool to click any box or point and view its saved `base_sev` and `risk_score` values in the attribute panel.
 6. **Export Vector Files:** Right-click a hazard layer to export it as a permanent GeoPackage (`.gpkg`) or Shapefile (`.shp`), and save the visual style as a QGIS Style File (`.qml`).
 
